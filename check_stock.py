@@ -32,7 +32,7 @@ def avvia_server_web():
 
 def notifica(titolo, msg, priorita="urgent"):
     requests.post(
-        f"https://ntfy.sh{NTFY_TOPIC}",
+        f"https://ntfy.sh/{NTFY_TOPIC}",
         data=msg.encode("utf-8"),
         headers={"Title": titolo, "Priority": priorita},
         timeout=10
