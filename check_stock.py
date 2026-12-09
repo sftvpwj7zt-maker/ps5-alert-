@@ -1,0 +1,68 @@
+import time
+import random
+import requests
+
+URL = "https://www.playstation.com/it-it/ps5/ps5-pro/buy-now/?smcid=pdc%3Ait-it%3Aweb-pdc-ps5-ps5-pro%3Abuttonblock-buy-now"
+NTFY_TOPIC = "ps5pro-avviso-sftv-2026"
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "it-IT,it;q=0.9,en-US;q=0.8",
+    "Cache-Control": "no-cache"
+}
+
+NON_DISPONIBILE = ["scorte attualmente esaurite", "non disponibile", "esaurite", "out of stock"]
+DISPONIBILE = ["aggiungi al carrello", "acquista ora", "add to cart"]
+
+def notifica(titolo, msg, priorita="urgent"):
+    requests.post(
+        f"https://ntfy.sh/{NTFY_TOPIC}",
+        data=msg.encode("utf-8"),
+        headers={"Title": titolo, "Priority": priorita},
+        timeout=10
+    )
+
+def avvia():
+    session = requests.Session()
+    session.headers.update(HEADERS)
+    gia_avvisato = False
+    errori_blocco = 0
+
+    notifica("Monitor PS5 Pro attivo", "Controllo avviato ogni 60 secondi.", "default")
+    print("Monitoraggio avviato...")
+
+    while True:
+        try:
+            r = session.get(URL, timeout=15)
+
+            if r.status_code in (403, 429):
+                errori_blocco += 1
+                print(f"Blocco temporaneo ({r.status_code}). Pausa 3 minuti...")
+                if errori_blocco == 3:
+                    notifica("Avviso Monitor", "Sony sta rallentando le richieste, attendo qualche minuto.", "default")
+                time.sleep(180)
+                continue
+
+            r.raise_for_status()
+            errori_blocco = 0
+            testo = r.text.lower()
+
+            ha_si = any(p in testo for p in DISPONIBILE)
+            ha_no = any(p in testo for p in NON_DISPONIBILE)
+
+            if ha_si and not ha_no:
+                if not gia_avvisato:
+                    notifica("🚨 PS5 PRO DISPONIBILE!", f"Corri ad acquistarla ora: {URL}")
+                    gia_avvisato = True
+                    print("DISPONIBILE! Notifica inviata.")
+            else:
+                gia_avvisato = False
+                print("Ancora esaurita.")
+
+        except Exception as e:
+            print(f"Errore: {e}")
+
+        time.sleep(random.uniform(50, 70))
+
+if __name__ == "__main__":
+    avvia()
