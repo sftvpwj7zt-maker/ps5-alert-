@@ -38,7 +38,8 @@ def notifica(msg):
             data={"chat_id": TELEGRAM_CHAT_ID, "text": msg},
             timeout=10
         )
-        print(f"Risposta Telegram: {r.status_code}", flush=True)
+        print(f"Risposta Telegram: {r.status_code} {r.text}", flush=True)
+
     except Exception as e:
         print(f"Errore Telegram: {e}", flush=True)
 
