@@ -17,8 +17,9 @@ HEADERS = {
     "Cache-Control": "no-cache"
 }
 
-NON_DISPONIBILE = []
-DISPONIBILE = ["playstation"]
+NON_DISPONIBILE = ["scorte attualmente esaurite", "non disponibile", "esaurite", "out of stock"]
+DISPONIBILE = ["aggiungi al carrello", "acquista ora", "add to cart"]
+
 
 
 class MiniServer(BaseHTTPRequestHandler):
