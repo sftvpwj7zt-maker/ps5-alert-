@@ -6,7 +6,8 @@ from http.server import HTTPServer, BaseHTTPRequestHandler
 import requests
 
 URL = "https://www.playstation.com/it-it/ps5/ps5-pro/buy-now/?smcid=pdc%3Ait-it%3Aweb-pdc-ps5-ps5-pro%3Abuttonblock-buy-now"
-NTFY_TOPIC = "ps5pro-avviso-sftv-2026"
+TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
+TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
@@ -30,17 +31,16 @@ def avvia_server_web():
     port = int(os.environ.get("PORT", 10000))
     HTTPServer(("0.0.0.0", port), MiniServer).serve_forever()
 
-def notifica(titolo, msg, priorita="urgent"):
+def notifica(msg):
     try:
         r = requests.post(
-            f"https://ntfy.sh/{NTFY_TOPIC}",
-            data=msg.encode("utf-8"),
-            headers={"Title": titolo, "Priority": priorita},
+            f"https://telegram.org{TELEGRAM_TOKEN}/sendMessage",
+            data={"chat_id": TELEGRAM_CHAT_ID, "text": msg},
             timeout=10
         )
-        print(f"Risposta ntfy: {r.status_code} {r.text}", flush=True)
+        print(f"Risposta Telegram: {r.status_code}", flush=True)
     except Exception as e:
-        print(f"Errore invio ntfy: {e}", flush=True)
+        print(f"Errore Telegram: {e}", flush=True)
 
 def avvia():
     threading.Thread(target=avvia_server_web, daemon=True).start()
@@ -50,7 +50,7 @@ def avvia():
     errori_blocco = 0
 
     print("Monitoraggio avviato...", flush=True)
-    notifica("Monitor PS5 Pro attivo", "Controllo avviato ogni 60 secondi.", "default")
+    notifica("🤖 Monitor PS5 Pro attivo! Controllo ogni 60 secondi.")
 
     while True:
         try:
@@ -60,7 +60,7 @@ def avvia():
                 errori_blocco += 1
                 print(f"Blocco temporaneo ({r.status_code}). Pausa 3 minuti...", flush=True)
                 if errori_blocco == 3:
-                    notifica("Avviso Monitor", "Sony sta rallentando le richieste, attendo qualche minuto.", "default")
+                    notifica("⚠️ Sony sta rallentando le richieste, attendo qualche minuto.")
                 time.sleep(180)
                 continue
 
@@ -73,9 +73,9 @@ def avvia():
 
             if ha_si and not ha_no:
                 if not gia_avvisato:
-                    notifica("🚨 PS5 PRO DISPONIBILE!", f"Corri ad acquistarla ora: {URL}")
+                    notifica(f"🚨 PS5 PRO DISPONIBILE SU PS DIRECT!\nCorri qui: {URL}")
                     gia_avvisato = True
-                    print("DISPONIBILE! Notifica inviata.", flush=True)
+                    print("DISPONIBILE! Messaggio inviato.", flush=True)
             else:
                 gia_avvisato = False
                 print("Ancora esaurita.", flush=True)
