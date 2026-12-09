@@ -31,12 +31,16 @@ def avvia_server_web():
     HTTPServer(("0.0.0.0", port), MiniServer).serve_forever()
 
 def notifica(titolo, msg, priorita="urgent"):
-    requests.post(
-        f"https://ntfy.sh/{NTFY_TOPIC}",
-        data=msg.encode("utf-8"),
-        headers={"Title": titolo, "Priority": priorita},
-        timeout=10
-    )
+    try:
+        r = requests.post(
+            f"https://ntfy.sh/{NTFY_TOPIC}",
+            data=msg.encode("utf-8"),
+            headers={"Title": titolo, "Priority": priorita},
+            timeout=10
+        )
+        print(f"Risposta ntfy: {r.status_code} {r.text}", flush=True)
+    except Exception as e:
+        print(f"Errore invio ntfy: {e}", flush=True)
 
 def avvia():
     threading.Thread(target=avvia_server_web, daemon=True).start()
@@ -45,8 +49,8 @@ def avvia():
     gia_avvisato = False
     errori_blocco = 0
 
+    print("Monitoraggio avviato...", flush=True)
     notifica("Monitor PS5 Pro attivo", "Controllo avviato ogni 60 secondi.", "default")
-    print("Monitoraggio avviato...")
 
     while True:
         try:
@@ -54,7 +58,7 @@ def avvia():
 
             if r.status_code in (403, 429):
                 errori_blocco += 1
-                print(f"Blocco temporaneo ({r.status_code}). Pausa 3 minuti...")
+                print(f"Blocco temporaneo ({r.status_code}). Pausa 3 minuti...", flush=True)
                 if errori_blocco == 3:
                     notifica("Avviso Monitor", "Sony sta rallentando le richieste, attendo qualche minuto.", "default")
                 time.sleep(180)
@@ -71,13 +75,13 @@ def avvia():
                 if not gia_avvisato:
                     notifica("🚨 PS5 PRO DISPONIBILE!", f"Corri ad acquistarla ora: {URL}")
                     gia_avvisato = True
-                    print("DISPONIBILE! Notifica inviata.")
+                    print("DISPONIBILE! Notifica inviata.", flush=True)
             else:
                 gia_avvisato = False
-                print("Ancora esaurita.")
+                print("Ancora esaurita.", flush=True)
 
         except Exception as e:
-            print(f"Errore: {e}")
+            print(f"Errore controllo: {e}", flush=True)
 
         time.sleep(random.uniform(50, 70))
 
