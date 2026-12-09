@@ -34,7 +34,7 @@ def avvia_server_web():
 def notifica(msg):
     try:
         r = requests.post(
-            f"https://telegram.org{TELEGRAM_TOKEN}/sendMessage",
+            f"https://telegram.org/{TELEGRAM_TOKEN}/sendMessage",
             data={"chat_id": TELEGRAM_CHAT_ID, "text": msg},
             timeout=10
         )
