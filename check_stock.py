@@ -1,9 +1,13 @@
+import os
 import time
 import random
+import threading
+from http.server import HTTPServer, BaseHTTPRequestHandler
 import requests
 
 URL = "https://www.playstation.com/it-it/ps5/ps5-pro/buy-now/?smcid=pdc%3Ait-it%3Aweb-pdc-ps5-ps5-pro%3Abuttonblock-buy-now"
 NTFY_TOPIC = "ps5pro-avviso-sftv-2026"
+
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -14,15 +18,28 @@ HEADERS = {
 NON_DISPONIBILE = ["scorte attualmente esaurite", "non disponibile", "esaurite", "out of stock"]
 DISPONIBILE = ["aggiungi al carrello", "acquista ora", "add to cart"]
 
+class MiniServer(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"Monitor PS5 Pro attivo!")
+    def log_message(self, format, *args):
+        pass
+
+def avvia_server_web():
+    port = int(os.environ.get("PORT", 10000))
+    HTTPServer(("0.0.0.0", port), MiniServer).serve_forever()
+
 def notifica(titolo, msg, priorita="urgent"):
     requests.post(
-        f"https://ntfy.sh/{NTFY_TOPIC}",
+        f"https://ntfy.sh{NTFY_TOPIC}",
         data=msg.encode("utf-8"),
         headers={"Title": titolo, "Priority": priorita},
         timeout=10
     )
 
 def avvia():
+    threading.Thread(target=avvia_server_web, daemon=True).start()
     session = requests.Session()
     session.headers.update(HEADERS)
     gia_avvisato = False
