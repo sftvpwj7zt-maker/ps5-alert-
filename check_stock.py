@@ -6,8 +6,9 @@ from http.server import HTTPServer, BaseHTTPRequestHandler
 import requests
 
 URL = "https://www.playstation.com/it-it/ps5/ps5-pro/buy-now/?smcid=pdc%3Ait-it%3Aweb-pdc-ps5-ps5-pro%3Abuttonblock-buy-now"
-TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
-TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
+TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
+TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
